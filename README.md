@@ -1,1 +1,86 @@
-# K5G Gitops
+# k5g-gitops
+
+[![CI](https://github.com/sporestudio/k5g-gitops/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sporestudio/k5g-gitops/actions/workflows/ci.yml)
+
+What [Flux](https://fluxcd.io/flux/) deploys in the clusters of
+[k5g](https://github.com/sporestudio/k5g), a Kubernetes lab for telco workloads.
+k5g builds the cluster and holds the Helm charts and the design; this
+repository only declares what runs in each cluster. Flux watches `main` and
+applies it.
+
+## Layout
+
+```text
+clusters/
+└── lab/                           # The k5g lab VM (k8s-master)
+    └── flux-system/               # Flux itself: generated, never edited by hand
+        ├── gotk-components.yaml   # Controllers and CRDs (flux install --export)
+        ├── gotk-sync.yaml         # GitRepository + Kustomization of clusters/lab
+        └── kustomization.yaml
+scripts/
+└── validate.sh                    # Offline validation of every Kustomize overlay
+```
+
+`infrastructure/` (platform components) and `apps/` (the IMS) arrive with the
+next stories. The target layout is in the
+[Phase 2 design](https://github.com/sporestudio/k5g/blob/dev/docs/ims/design.md#layout-of-k5g-gitops).
+
+## How the cluster syncs
+
+The Ansible role `flux` in k5g applies `clusters/lab/flux-system/` once, while
+it provisions the VM. From then on Flux manages itself from this repository:
+
+1. The `flux-system` GitRepository pulls `main` every minute.
+2. The `flux-system` Kustomization applies `clusters/lab/` (`flux-system/`
+   included) as soon as the source changes, and at least every ten minutes. It
+   prunes what was removed from Git.
+
+The repository is public, so Flux reads it without credentials. A change made
+by hand in the cluster is reverted at the next reconciliation: change it here.
+
+## Rules
+
+- **No secrets, ever,** not even lab ones. Secrets live in Vault and reach the
+  pods through External Secrets; this repository only references them.
+- Only `main`. Work on short branches and open a PR into `main`. PRs are
+  merged with merge commits, never squashed.
+- Every PR references its story in k5g: `Part of sporestudio/k5g#<n>`.
+- [Conventional Commits](https://www.conventionalcommits.org/) with the
+  cluster as scope: `feat(lab): Deploy PyHSS`.
+- Pin every chart and image to an exact version. No `latest`.
+
+## Validate locally
+
+Install the Git hooks once, with [pre-commit](https://pre-commit.com/) as a
+pipx tool:
+
+```sh
+pipx install pre-commit
+pre-commit install
+```
+
+Validate the manifests the way CI does: `kustomize` and `kubeconform` in
+`PATH` (versions pinned in [`ci.yml`](.github/workflows/ci.yml)), and the Flux
+CRD schemas of the pinned release extracted to a folder:
+
+```sh
+mkdir -p /tmp/flux-crd-schemas
+curl -fsSL https://github.com/fluxcd/flux2/releases/download/v2.10.2/crd-schemas.tar.gz \
+  | tar -xz -C /tmp/flux-crd-schemas
+scripts/validate.sh /tmp/flux-crd-schemas
+```
+
+## Upgrade Flux
+
+1. Read the [release notes](https://github.com/fluxcd/flux2/releases) of every
+   version between the current one and the target.
+2. With the flux CLI of the target version, regenerate the components:
+
+   ```sh
+   flux install --export > clusters/lab/flux-system/gotk-components.yaml
+   ```
+
+3. Update `FLUX_VERSION` and `FLUX_SCHEMAS_SHA256` in
+   [`ci.yml`](.github/workflows/ci.yml), and `flux_version` in the k5g role
+   `flux`.
+4. Open a PR. Once it is merged, Flux upgrades itself.

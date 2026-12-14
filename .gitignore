@@ -1,0 +1,8 @@
+.*
+!.gitignore
+!.github/
+!.pre-commit-config.yaml
+!.yamllint.yml
+!.markdownlint.yml
+!.claude/
+.claude/settings.local.json

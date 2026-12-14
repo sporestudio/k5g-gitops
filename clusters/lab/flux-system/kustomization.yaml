@@ -1,0 +1,8 @@
+---
+# Flux's own manifests. Generated with the flux CLI: never edit them by hand.
+# See README.md#upgrade-flux to regenerate them.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - gotk-components.yaml
+  - gotk-sync.yaml
