@@ -13,16 +13,23 @@ applies it.
 ```text
 clusters/
 └── lab/                           # The k5g lab VM (k8s-master)
-    └── flux-system/               # Flux itself: generated, never edited by hand
-        ├── gotk-components.yaml   # Controllers and CRDs (flux install --export)
-        ├── gotk-sync.yaml         # GitRepository + Kustomization of clusters/lab
-        └── kustomization.yaml
+    ├── flux-system/               # Flux itself: generated, never edited by hand
+    │   ├── gotk-components.yaml   # Controllers and CRDs (flux install --export)
+    │   ├── gotk-sync.yaml         # GitRepository + Kustomization of clusters/lab
+    │   └── kustomization.yaml
+    ├── infrastructure.yaml        # Flux Kustomizations of the platform layers
+    └── kustomization.yaml
+infrastructure/
+└── controllers/
+    ├── base/                      # One folder per component, cluster-agnostic
+    │   └── local-path-provisioner/
+    └── lab/                       # The lab's selection and values
 scripts/
 └── validate.sh                    # Offline validation of every Kustomize overlay
 ```
 
-`infrastructure/` (platform components) and `apps/` (the IMS) arrive with the
-next stories. The target layout is in the
+More platform components and `apps/` (the IMS) arrive with the next
+stories. The target layout is in the
 [Phase 2 design](https://github.com/sporestudio/k5g/blob/dev/docs/ims/design.md#layout-of-k5g-gitops).
 
 ## How the cluster syncs

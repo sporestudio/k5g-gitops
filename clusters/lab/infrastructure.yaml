@@ -1,0 +1,21 @@
+---
+# Platform components of the lab, applied by Flux in dependency order.
+# Controllers first: later layers (configs, apps) need their CRDs and
+# services, and wait for them with dependsOn.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-controllers
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 2m
+  timeout: 10m
+  path: ./infrastructure/controllers/lab
+  prune: true
+  # Ready only when every object applied is healthy (HelmReleases
+  # installed, Deployments available), not merely applied.
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system

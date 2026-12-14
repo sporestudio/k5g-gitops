@@ -1,0 +1,15 @@
+---
+# Controllers of the lab cluster: the shared bases plus lab-only values.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base/local-path-provisioner
+patches:
+  # The lab has no other storage: PVCs without a class use local-path.
+  - target:
+      kind: HelmRelease
+      name: local-path-provisioner
+    patch: |
+      - op: replace
+        path: /spec/values/storageClass/defaultClass
+        value: true

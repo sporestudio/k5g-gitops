@@ -1,0 +1,8 @@
+---
+# What Flux applies for the lab (Kustomization flux-system, path
+# ./clusters/lab). Listing it explicitly lets scripts/validate.sh see it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - flux-system
+  - infrastructure.yaml
