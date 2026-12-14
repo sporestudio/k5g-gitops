@@ -18,7 +18,12 @@ clusters/
     │   ├── gotk-sync.yaml         # GitRepository + Kustomization of clusters/lab
     │   └── kustomization.yaml
     ├── infrastructure.yaml        # Flux Kustomizations of the platform layers
+    ├── apps.yaml                  # Flux Kustomization of the IMS, with the lab's variables
     └── kustomization.yaml
+apps/
+├── base/ims/                      # The IMS, cluster-agnostic (${variables} for lab values)
+│   └── dns/                       # ims-dns: CoreDNS for the IMS domain
+└── lab/
 infrastructure/
 └── controllers/
     ├── base/                      # One folder per component, cluster-agnostic
@@ -28,7 +33,7 @@ scripts/
 └── validate.sh                    # Offline validation of every Kustomize overlay
 ```
 
-More platform components and `apps/` (the IMS) arrive with the next
+More platform components and IMS network functions arrive with the next
 stories. The target layout is in the
 [Phase 2 design](https://github.com/sporestudio/k5g/blob/dev/docs/ims/design.md#layout-of-k5g-gitops).
 

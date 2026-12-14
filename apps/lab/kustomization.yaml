@@ -1,0 +1,7 @@
+---
+# The IMS of the lab cluster. Lab values come from the Flux Kustomization
+# clusters/lab/apps.yaml (postBuild.substitute).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base/ims
