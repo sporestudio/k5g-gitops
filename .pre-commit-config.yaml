@@ -1,0 +1,50 @@
+---
+# Install with `pre-commit install` (pre-commit as a pipx tool). The same
+# hooks run in CI on every file.
+default_install_hook_types:
+  - commit-msg
+  - pre-commit
+
+# Hooks without an explicit `stages` run on commit only; otherwise every hook
+# would run again on the commit-msg stage.
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: ['--allow-multiple-documents']
+      - id: check-added-large-files
+        args: ['--maxkb=1000']
+      - id: check-merge-conflict
+      # This repository is public: a private key must never reach it.
+      - id: detect-private-key
+      - id: mixed-line-ending
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.35.1
+    hooks:
+      - id: yamllint
+        args: ['-c=.yamllint.yml']
+
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.24.2
+    hooks:
+      - id: markdownlint-cli2
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+
+  # commit-msg stage: Conventional Commits, same types as k5g. The scope is
+  # the cluster (feat(lab): ...). Merge commits pass (no --strict).
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [feat, fix, chore, docs, refactor, test, ci]

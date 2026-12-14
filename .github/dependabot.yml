@@ -1,0 +1,12 @@
+---
+version: 2
+updates:
+  # Bumps the actions used by the workflows. Flux and the tools pinned in
+  # ci.yml are upgraded by hand (README.md#upgrade-flux).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels: [ci]
+    commit-message:
+      prefix: ci
