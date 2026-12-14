@@ -1,0 +1,30 @@
+---
+# The IMS. Waits for the platform controllers (storage first; secrets and
+# databases later). Lab values reach the shared manifests in apps/base as
+# ${variables} through postBuild substitution.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: apps
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: infra-controllers
+  interval: 1h
+  retryInterval: 2m
+  timeout: 10m
+  path: ./apps/lab
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  postBuild:
+    substitute:
+      # PLMN 001/01, the 3GPP test network.
+      ims_domain: ims.mnc001.mcc001.3gppnetwork.org
+      # The P-CSCF uses hostNetwork, so its address is the node's.
+      pcscf_ip: 192.168.56.10
+      # Fixed, so the CSCFs can list it as their name server. Inside the
+      # Service CIDR (10.96.0.0/12), away from kube-dns at 10.96.0.10.
+      ims_dns_ip: 10.96.0.53

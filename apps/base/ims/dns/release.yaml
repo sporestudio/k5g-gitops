@@ -1,0 +1,85 @@
+---
+# ims-dns: a second CoreDNS that serves the IMS domain, so the network
+# functions find each other by their IMS names. See the design:
+# https://github.com/sporestudio/k5g/blob/dev/docs/ims/design.md#ims-dns
+#
+# Needs ${ims_domain}, ${pcscf_ip} and ${ims_dns_ip} from the Flux
+# Kustomization (postBuild.substitute).
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ims-dns
+  namespace: ims
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: coredns
+      version: 1.50.9
+      sourceRef:
+        kind: HelmRepository
+        name: coredns
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    fullnameOverride: ims-dns
+    image:
+      repository: docker.io/coredns/coredns
+      tag: 1.14.7@sha256:7efd3c635b03efd68c4e8398fc45f0d993d0e9ab016f72c1cefb0fd6d01aa286
+    # Not the cluster DNS: no kube-dns labels, and no kubernetes plugin,
+    # so it needs no RBAC to read Services.
+    isClusterService: false
+    rbac:
+      create: false
+    replicaCount: 1
+    service:
+      clusterIP: ${ims_dns_ip}
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 64Mi
+    servers:
+      - zones:
+          - zone: .
+            use_tcp: true
+        port: 53
+        plugins:
+          - name: errors
+          - name: health
+            configBlock: |-
+              lameduck 10s
+          - name: ready
+          # Every query in the pod log: little traffic in the lab, and the
+          # easiest way to see what the CSCFs ask for.
+          - name: log
+          # CoreDNS runs rewrite before hosts. Without this no-op rule, pcscf
+          # would be rewritten to a Service name that does not exist (the
+          # P-CSCF uses hostNetwork) and never reach the hosts record below.
+          - name: rewrite
+            parameters: stop name exact pcscf.${ims_domain}. pcscf.${ims_domain}.
+          # <name>.<IMS domain> -> <name>.ims.svc.cluster.local, resolved by
+          # the cluster DNS; the answer carries the IMS name again.
+          - name: rewrite
+            parameters: stop
+            configBlock: |-
+              name suffix .${ims_domain}. .ims.svc.cluster.local.
+              answer auto
+          - name: hosts
+            configBlock: |-
+              ${pcscf_ip} pcscf.${ims_domain}
+              fallthrough
+          - name: prometheus
+            parameters: 0.0.0.0:9153
+          # The pod's resolv.conf points at the cluster DNS (kube-dns).
+          - name: forward
+            parameters: . /etc/resolv.conf
+          - name: cache
+            parameters: 30
+          - name: loop
+          - name: reload
