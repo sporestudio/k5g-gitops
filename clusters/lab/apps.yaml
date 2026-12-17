@@ -1,7 +1,7 @@
 ---
-# The IMS. Waits for the platform controllers (storage first; secrets and
-# databases later). Lab values reach the shared manifests in apps/base as
-# ${variables} through postBuild substitution.
+# The IMS. Waits for the platform (storage and secrets; databases later). Lab
+# values reach the shared manifests in apps/base as ${variables} through
+# postBuild substitution.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
@@ -9,7 +9,7 @@ metadata:
   namespace: flux-system
 spec:
   dependsOn:
-    - name: infra-controllers
+    - name: infra-configs
   interval: 1h
   retryInterval: 2m
   timeout: 10m

@@ -1,0 +1,47 @@
+---
+# The key OpenBao unseals itself with, generated in the cluster by ESO so it
+# never reaches Git. Losing or changing it makes the OpenBao data unreadable.
+#
+# Lab only: a key next to the data it protects defeats the purpose of sealing.
+# Production uses auto-unseal with a KMS or an HSM.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: openbao-seal-key
+  namespace: openbao
+  labels:
+    app.kubernetes.io/name: openbao
+    app.kubernetes.io/component: seal-key
+    app.kubernetes.io/part-of: k5g
+spec:
+  # The static seal takes a key of exactly 32 bytes (AES-256).
+  length: 32
+  digits: 8
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: openbao-seal-key
+  namespace: openbao
+  labels:
+    app.kubernetes.io/name: openbao
+    app.kubernetes.io/component: seal-key
+    app.kubernetes.io/part-of: k5g
+spec:
+  # Three guards, because each covers a different accident: never refresh,
+  # keep the Secret when this object is deleted, and refuse any later write
+  # (without `immutable`, recreating this object would replace the key).
+  refreshPolicy: CreatedOnce
+  target:
+    name: openbao-seal-key
+    creationPolicy: Orphan
+    immutable: true
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: openbao-seal-key

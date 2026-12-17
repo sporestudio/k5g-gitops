@@ -1,0 +1,171 @@
+---
+# OpenBao: the source of truth for every secret. It initializes, configures
+# and unseals itself. See the design:
+# https://github.com/sporestudio/k5g/blob/dev/docs/ims/design.md#openbao-and-external-secrets
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openbao
+  namespace: openbao
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: openbao
+      version: 0.30.8
+      sourceRef:
+        kind: HelmRepository
+        name: openbao
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    # Secrets reach the pods through External Secrets, not through a sidecar.
+    injector:
+      enabled: false
+    server:
+      image:
+        registry: quay.io
+        repository: openbao/openbao
+        tag: 2.7.3@sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9
+      # Restart the pod when its configuration changes. The chart's default
+      # (OnDelete) exists for servers that a person has to unseal.
+      updateStrategyType: RollingUpdate
+      configAnnotation: true
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          memory: 512Mi
+      statefulSet:
+        securityContext:
+          container:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      dataStorage:
+        size: 1Gi
+      volumes:
+        - name: seal-key
+          secret:
+            secretName: openbao-seal-key
+            items:
+              - key: password
+                path: seal.key
+      volumeMounts:
+        - name: seal-key
+          mountPath: /openbao/seal
+          readOnly: true
+      standalone:
+        enabled: true
+        # No TLS: traffic stays inside the single node of the lab.
+        config: |
+          ui = true
+
+          listener "tcp" {
+            address         = "[::]:8200"
+            cluster_address = "[::]:8201"
+            tls_disable     = true
+          }
+
+          storage "raft" {
+            path    = "/openbao/data"
+            node_id = "openbao-0"
+          }
+
+          seal "static" {
+            current_key_id = "lab-1"
+            current_key    = "file:///openbao/seal/seal.key"
+          }
+
+          # Runs once, on the first start with an empty volume. OpenBao then
+          # revokes the root token it used. Later changes here are ignored:
+          # apply them as an administrator too.
+          initialize "secrets" {
+            request "enable-kv" {
+              operation = "update"
+              path      = "sys/mounts/kv"
+              data = {
+                type    = "kv"
+                options = { version = "2" }
+              }
+            }
+          }
+
+          initialize "auth" {
+            request "enable-kubernetes" {
+              operation = "update"
+              path      = "sys/auth/kubernetes"
+              data      = { type = "kubernetes" }
+            }
+
+            request "configure-kubernetes" {
+              operation = "update"
+              path      = "auth/kubernetes/config"
+              data      = { kubernetes_host = "https://kubernetes.default.svc" }
+            }
+          }
+
+          # External Secrets reads every secret, and writes the passwords it
+          # generates (PushSecret). It cannot delete.
+          initialize "external-secrets" {
+            request "policy" {
+              operation = "update"
+              path      = "sys/policies/acl/external-secrets"
+              data = {
+                policy = <<-EOT
+                  path "kv/data/*" {
+                    capabilities = ["create", "read", "update"]
+                  }
+                  path "kv/metadata/*" {
+                    capabilities = ["create", "read", "update"]
+                  }
+                EOT
+              }
+            }
+
+            request "role" {
+              operation = "update"
+              path      = "auth/kubernetes/role/external-secrets"
+              data = {
+                bound_service_account_names      = ["external-secrets"]
+                bound_service_account_namespaces = ["external-secrets"]
+                audience                         = "openbao"
+                token_policies                   = ["external-secrets"]
+                token_ttl                        = "1h"
+              }
+            }
+          }
+
+          # Replaces the root token with short-lived ones.
+          initialize "admin" {
+            request "policy" {
+              operation = "update"
+              path      = "sys/policies/acl/admin"
+              data = {
+                policy = <<-EOT
+                  path "*" {
+                    capabilities = ["create", "read", "update", "patch", "delete", "list", "scan", "sudo"]
+                  }
+                EOT
+              }
+            }
+
+            request "role" {
+              operation = "update"
+              path      = "auth/kubernetes/role/admin"
+              data = {
+                bound_service_account_names      = ["openbao-admin"]
+                bound_service_account_namespaces = ["openbao"]
+                audience                         = "openbao"
+                token_policies                   = ["admin"]
+                token_ttl                        = "1h"
+                token_max_ttl                    = "8h"
+              }
+            }
+          }

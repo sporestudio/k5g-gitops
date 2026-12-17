@@ -50,8 +50,40 @@ is a mistake in the cluster. The firm rules are in `AGENTS.md`; this file adds t
   (`hostNetwork`, `NET_ADMIN`, SCTP, fixed UDP ports for SIP and RTP) carry a comment explaining why.
 - No `Secret` objects. An `ExternalSecret` references an OpenBao path; the value lives only in OpenBao.
 
+## Secrets
+
+- The `ClusterSecretStore` is `openbao`, the KV v2 mount is `kv`, and paths are `<namespace>/<component>`, for example
+  `ims/mariadb`.
+- A password nobody has to choose is generated in the cluster: a `Password` generator and a `PushSecret` write it to
+  OpenBao, and an `ExternalSecret` reads it back. Always set `updatePolicy: IfNotExists` on the `PushSecret`: the
+  default (`Replace`) writes a new password at every refresh.
+
+  ```yaml
+  spec:
+    updatePolicy: IfNotExists
+    secretStoreRefs:
+      - name: openbao
+        kind: ClusterSecretStore
+    selector:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: Password
+        name: mariadb-root
+    data:
+      - match:
+          secretKey: password
+          remoteRef:
+            remoteKey: ims/mariadb
+            property: root-password
+  ```
+
+- A secret that comes from outside (an API token) is typed in the OpenBao UI and only read with an `ExternalSecret`.
+- OpenBao's `initialize` stanzas run on the first start only. A change to them also has to be applied by hand in a running
+  lab, as an administrator.
+
 ## Before committing
 
 - `pre-commit run --all-files` and `scripts/validate.sh <schemas>` pass (README.md § Validate locally).
-- A new kind of custom resource needs its schema in `scripts/validate.sh`, or validation fails on purpose.
+- A new kind of custom resource needs a schema in one of the locations of `scripts/validate.sh`, or validation fails on
+  purpose. The community catalog pinned there covers most operators.
 - To see what Flux would change in the lab: `flux diff kustomization <name> --path <folder>` on the VM.

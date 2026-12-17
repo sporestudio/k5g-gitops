@@ -1,0 +1,15 @@
+---
+# Whoever may create tokens for this service account administers OpenBao.
+# There is no root token: see "Administer OpenBao" in the k5g operations guide,
+# https://github.com/sporestudio/k5g/blob/dev/docs/operations.md#administer-openbao
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openbao-admin
+  namespace: openbao
+  labels:
+    app.kubernetes.io/name: openbao
+    app.kubernetes.io/component: admin
+    app.kubernetes.io/part-of: k5g
+# No pod runs as this account.
+automountServiceAccountToken: false

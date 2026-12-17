@@ -25,13 +25,17 @@ apps/
 │   └── dns/                       # ims-dns: CoreDNS for the IMS domain
 └── lab/
 infrastructure/
-└── controllers/
-    ├── base/                      # One folder per component, cluster-agnostic
-    │   ├── external-secrets/      # Secrets from OpenBao, password generators
-    │   └── local-path-provisioner/
-    └── lab/                       # The lab's selection and values
+├── controllers/                   # Operators and their CRDs, applied first
+│   ├── base/                      # One folder per component, cluster-agnostic
+│   │   ├── external-secrets/      # Secrets from OpenBao, password generators
+│   │   └── local-path-provisioner/
+│   └── lab/                       # The lab's selection and values
+└── configs/                       # What needs those CRDs, applied second
+    ├── base/
+    │   └── openbao/               # OpenBao, its seal key, its ClusterSecretStore
+    └── lab/
 scripts/
-└── validate.sh                    # Offline validation of every Kustomize overlay
+└── validate.sh                    # Validation of every Kustomize overlay, without a cluster
 ```
 
 More platform components and IMS network functions arrive with the next
@@ -55,6 +59,8 @@ by hand in the cluster is reverted at the next reconciliation: change it here.
 
 - **No secrets, ever,** not even lab ones. Secrets live in OpenBao and reach the
   pods through External Secrets; this repository only references them.
+  How to declare one:
+  [`.claude/rules/manifests.md`](.claude/rules/manifests.md#secrets).
 - Only `main`. Work on short branches and open a PR into `main`. PRs are
   merged with merge commits, never squashed.
 - Every PR references its story in k5g: `Part of sporestudio/k5g#<n>`.
