@@ -26,8 +26,10 @@ conventions (way of working, Git workflow); this file holds what is specific
 to this repository. Locally the two repositories are cloned side by side
 (`../k5g`).
 
-**Current status:** Phase 2 (IMS on Kubernetes). Flux syncs `clusters/lab/`.
-`infrastructure/` and `apps/` arrive with the next stories of the
+**Current status:** Phase 2 (IMS on Kubernetes). Flux syncs `clusters/lab/`:
+local-path-provisioner and External Secrets in `infrastructure/controllers/`,
+OpenBao in `infrastructure/configs/`, and ims-dns in `apps/`. The other
+components arrive with the next stories of the
 [Phase 2 plan](https://github.com/sporestudio/k5g/blob/dev/docs/ims/design.md#implementation-plan).
 
 ## How Flux runs here
@@ -61,7 +63,9 @@ k5g-gitops/
 ├── AGENTS.md / CLAUDE.md
 ├── .claude/                 # Claude Code: settings, path-scoped rules
 ├── .github/workflows/ci.yml # pre-commit, manifest validation, commit conventions
-├── clusters/lab/flux-system/
+├── clusters/lab/            # flux-system/ and the Flux Kustomizations of the lab
+├── infrastructure/          # controllers/ and configs/, each with base/ and lab/
+├── apps/                    # The IMS: base/ims/ and the lab/ overlay
 ├── scripts/validate.sh      # kustomize build + kubeconform, without a cluster
 └── README.md
 ```
