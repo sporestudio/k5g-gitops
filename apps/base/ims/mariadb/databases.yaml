@@ -1,0 +1,117 @@
+---
+# One database, user and grant per network function. The user can do anything
+# in its own database and nothing in the others.
+#
+# Removing an object from Git: a database is kept (Skip), so its data is never
+# dropped by mistake; a user and its grant are deleted, so the access goes.
+# PyHSS: subscribers, authentication vectors, IMS profiles.
+apiVersion: k8s.mariadb.com/v1alpha1
+kind: Database
+metadata:
+  name: pyhss
+  namespace: ims
+  labels:
+    app.kubernetes.io/name: mariadb
+    app.kubernetes.io/component: pyhss
+    app.kubernetes.io/part-of: k5g
+spec:
+  mariaDbRef:
+    name: mariadb
+  characterSet: utf8mb4
+  collate: utf8mb4_unicode_ci
+  cleanupPolicy: Skip
+---
+apiVersion: k8s.mariadb.com/v1alpha1
+kind: User
+metadata:
+  name: pyhss
+  namespace: ims
+  labels:
+    app.kubernetes.io/name: mariadb
+    app.kubernetes.io/component: pyhss
+    app.kubernetes.io/part-of: k5g
+spec:
+  mariaDbRef:
+    name: mariadb
+  passwordSecretKeyRef:
+    name: pyhss-database
+    key: password
+  # Connections come from pods, whose addresses change.
+  host: "%"
+  cleanupPolicy: Delete
+---
+apiVersion: k8s.mariadb.com/v1alpha1
+kind: Grant
+metadata:
+  name: pyhss
+  namespace: ims
+  labels:
+    app.kubernetes.io/name: mariadb
+    app.kubernetes.io/component: pyhss
+    app.kubernetes.io/part-of: k5g
+spec:
+  mariaDbRef:
+    name: mariadb
+  username: pyhss
+  host: "%"
+  database: pyhss
+  table: "*"
+  privileges:
+    - ALL PRIVILEGES
+  cleanupPolicy: Delete
+---
+# Kamailio I-CSCF: the S-CSCFs and their capabilities.
+apiVersion: k8s.mariadb.com/v1alpha1
+kind: Database
+metadata:
+  name: icscf
+  namespace: ims
+  labels:
+    app.kubernetes.io/name: mariadb
+    app.kubernetes.io/component: icscf
+    app.kubernetes.io/part-of: k5g
+spec:
+  mariaDbRef:
+    name: mariadb
+  characterSet: utf8mb4
+  collate: utf8mb4_unicode_ci
+  cleanupPolicy: Skip
+---
+apiVersion: k8s.mariadb.com/v1alpha1
+kind: User
+metadata:
+  name: icscf
+  namespace: ims
+  labels:
+    app.kubernetes.io/name: mariadb
+    app.kubernetes.io/component: icscf
+    app.kubernetes.io/part-of: k5g
+spec:
+  mariaDbRef:
+    name: mariadb
+  passwordSecretKeyRef:
+    name: icscf-database
+    key: password
+  # Connections come from pods, whose addresses change.
+  host: "%"
+  cleanupPolicy: Delete
+---
+apiVersion: k8s.mariadb.com/v1alpha1
+kind: Grant
+metadata:
+  name: icscf
+  namespace: ims
+  labels:
+    app.kubernetes.io/name: mariadb
+    app.kubernetes.io/component: icscf
+    app.kubernetes.io/part-of: k5g
+spec:
+  mariaDbRef:
+    name: mariadb
+  username: icscf
+  host: "%"
+  database: icscf
+  table: "*"
+  privileges:
+    - ALL PRIVILEGES
+  cleanupPolicy: Delete
