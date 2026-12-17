@@ -1,0 +1,28 @@
+---
+# The MariaDB server of the IMS, shared by every network function that needs
+# a database. Each function gets its own database, user and grant
+# (databases.yaml). Production would give each function its own server; one
+# saves memory on the lab VM.
+apiVersion: k8s.mariadb.com/v1alpha1
+kind: MariaDB
+metadata:
+  name: mariadb
+  namespace: ims
+  labels:
+    app.kubernetes.io/name: mariadb
+    app.kubernetes.io/part-of: k5g
+spec:
+  # 12.3 is the LTS series. The operator reads the version from the tag and
+  # supports only the official image as <image>:<tag>, without a digest.
+  image: mariadb:12.3.4
+  rootPasswordSecretKeyRef:
+    name: mariadb-root
+    key: password
+  storage:
+    size: 1Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 512Mi

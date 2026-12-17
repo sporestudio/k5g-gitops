@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ../base/external-secrets
   - ../base/local-path-provisioner
+  - ../base/mariadb-operator
 patches:
   # The lab has no other storage: PVCs without a class use local-path.
   - target:

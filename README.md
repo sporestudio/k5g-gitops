@@ -22,13 +22,15 @@ clusters/
     └── kustomization.yaml
 apps/
 ├── base/ims/                      # The IMS, cluster-agnostic (${variables} for lab values)
-│   └── dns/                       # ims-dns: CoreDNS for the IMS domain
+│   ├── dns/                       # ims-dns: CoreDNS for the IMS domain
+│   └── mariadb/                   # The IMS's MariaDB, its databases, users and passwords
 └── lab/
 infrastructure/
 ├── controllers/                   # Operators and their CRDs, applied first
 │   ├── base/                      # One folder per component, cluster-agnostic
 │   │   ├── external-secrets/      # Secrets from OpenBao, password generators
-│   │   └── local-path-provisioner/
+│   │   ├── local-path-provisioner/
+│   │   └── mariadb-operator/      # MariaDB servers, databases, users and grants as CRs
 │   └── lab/                       # The lab's selection and values
 └── configs/                       # What needs those CRDs, applied second
     ├── base/
