@@ -1,7 +1,7 @@
 ---
 # Platform components of the lab, applied by Flux in dependency order.
-# Controllers first: later layers (configs, apps) need their CRDs and
-# services, and wait for them with dependsOn.
+# Controllers first: configs need their CRDs, and apps need both. Each layer
+# waits for the previous one with dependsOn.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
@@ -15,6 +15,26 @@ spec:
   prune: true
   # Ready only when every object applied is healthy (HelmReleases
   # installed, Deployments available), not merely applied.
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+---
+# What needs the CRDs of the controllers: OpenBao, its seal key and the store
+# that connects External Secrets to it.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-configs
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: infra-controllers
+  interval: 1h
+  retryInterval: 2m
+  timeout: 10m
+  path: ./infrastructure/configs/lab
+  prune: true
   wait: true
   sourceRef:
     kind: GitRepository

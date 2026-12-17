@@ -62,14 +62,14 @@ k5g-gitops/
 ├── .claude/                 # Claude Code: settings, path-scoped rules
 ├── .github/workflows/ci.yml # pre-commit, manifest validation, commit conventions
 ├── clusters/lab/flux-system/
-├── scripts/validate.sh      # kustomize build + kubeconform, offline
+├── scripts/validate.sh      # kustomize build + kubeconform, without a cluster
 └── README.md
 ```
 
 ## Firm rules
 
 - **The repository is public. No secrets, ever,** not even lab ones: no
-  `Secret` objects, no kubeconfigs, keys or tokens. Secrets live in Vault and
+  `Secret` objects, no kubeconfigs, keys or tokens. Secrets live in OpenBao and
   reach pods through External Secrets; this repository only references them.
 - **Never edit generated files** (`clusters/*/flux-system/gotk-*.yaml`).
   Regenerate them with the flux CLI.
@@ -89,7 +89,7 @@ Details and the how-to: [`.claude/rules/manifests.md`](.claude/rules/manifests.m
 | Check | Local | CI |
 | --- | --- | --- |
 | Lint hooks: whitespace, `check-yaml`, `detect-private-key`, yamllint, markdownlint, shellcheck | `pre-commit run --all-files` | `pre-commit hooks` |
-| Manifests: `kustomize build` + `kubeconform -strict` with the Kubernetes and Flux schemas | `scripts/validate.sh <schemas>` (README.md § Validate locally) | `Manifests` |
+| Manifests: `kustomize build` + `kubeconform -strict` with the Kubernetes, Flux and ESO schemas | `scripts/validate.sh <schemas>` (README.md § Validate locally) | `Manifests` |
 | Conventional Commits | commit-msg hook | `PR title and commit messages` |
 
 pre-commit is a pipx tool here (no Poetry); the author may run it from k5g's
