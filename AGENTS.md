@@ -69,7 +69,7 @@ k5g-gitops/
 ## Firm rules
 
 - **The repository is public. No secrets, ever,** not even lab ones: no
-  `Secret` objects, no kubeconfigs, keys or tokens. Secrets live in Vault and
+  `Secret` objects, no kubeconfigs, keys or tokens. Secrets live in OpenBao and
   reach pods through External Secrets; this repository only references them.
 - **Never edit generated files** (`clusters/*/flux-system/gotk-*.yaml`).
   Regenerate them with the flux CLI.

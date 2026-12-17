@@ -48,7 +48,7 @@ is a mistake in the cluster. The firm rules are in `AGENTS.md`; this file adds t
 - Recommended labels: `app.kubernetes.io/name`, `instance`, `component`, `part-of: k5g`.
 - Containers declare requests and limits, probes and a restrictive `securityContext`. Telco exceptions
   (`hostNetwork`, `NET_ADMIN`, SCTP, fixed UDP ports for SIP and RTP) carry a comment explaining why.
-- No `Secret` objects. An `ExternalSecret` references a Vault path; the value lives only in Vault.
+- No `Secret` objects. An `ExternalSecret` references an OpenBao path; the value lives only in OpenBao.
 
 ## Before committing
 

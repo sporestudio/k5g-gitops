@@ -27,6 +27,7 @@ apps/
 infrastructure/
 └── controllers/
     ├── base/                      # One folder per component, cluster-agnostic
+    │   ├── external-secrets/      # Secrets from OpenBao, password generators
     │   └── local-path-provisioner/
     └── lab/                       # The lab's selection and values
 scripts/
@@ -52,7 +53,7 @@ by hand in the cluster is reverted at the next reconciliation: change it here.
 
 ## Rules
 
-- **No secrets, ever,** not even lab ones. Secrets live in Vault and reach the
+- **No secrets, ever,** not even lab ones. Secrets live in OpenBao and reach the
   pods through External Secrets; this repository only references them.
 - Only `main`. Work on short branches and open a PR into `main`. PRs are
   merged with merge commits, never squashed.
