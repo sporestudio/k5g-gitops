@@ -67,6 +67,10 @@ k5g-gitops/
 ├── infrastructure/          # controllers/ and configs/, each with base/ and lab/
 ├── apps/                    # The IMS: base/ims/ and the lab/ overlay
 ├── scripts/validate.sh      # kustomize build + kubeconform, without a cluster
+├── CONTRIBUTING.md          # What differs from the k5g guide
+├── CODE_OF_CONDUCT.md       # Same text as in k5g: change both
+├── SECURITY.md              # Reports go to the k5g form
+├── LICENSE                  # MIT
 └── README.md
 ```
 
