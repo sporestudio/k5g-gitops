@@ -105,3 +105,13 @@ scripts/validate.sh /tmp/flux-crd-schemas
    [`ci.yml`](.github/workflows/ci.yml), and `flux_version` in the k5g role
    `flux`.
 4. Open a PR. Once it is merged, Flux upgrades itself.
+
+## Contributing
+
+See [Contributing](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities in private, as
+the [security policy](SECURITY.md) explains.
+
+## License
+
+[MIT](LICENSE)
