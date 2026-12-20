@@ -62,7 +62,7 @@ Consequences:
 k5g-gitops/
 ├── AGENTS.md / CLAUDE.md
 ├── .claude/                 # Claude Code: settings, path-scoped rules
-├── .github/workflows/ci.yml # pre-commit, manifest validation, commit conventions
+├── .github/workflows/       # ci.yml: pre-commit, manifests; conventions.yml: PR title, commits
 ├── clusters/lab/            # flux-system/ and the Flux Kustomizations of the lab
 ├── infrastructure/          # controllers/ and configs/, each with base/ and lab/
 ├── apps/                    # The IMS: base/ims/ and the lab/ overlay
