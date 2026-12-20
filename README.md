@@ -22,8 +22,10 @@ clusters/
     └── kustomization.yaml
 apps/
 ├── base/ims/                      # The IMS, cluster-agnostic (${variables} for lab values)
+│   ├── charts.yaml                # Source of our own charts: k5g, branch dev
 │   ├── dns/                       # ims-dns: CoreDNS for the IMS domain
-│   └── mariadb/                   # The IMS's MariaDB, its databases, users and passwords
+│   ├── mariadb/                   # The IMS's MariaDB, its databases, users and passwords
+│   └── pyhss/                     # The HSS, from the chart in k5g, and the key of its API
 └── lab/
 infrastructure/
 ├── controllers/                   # Operators and their CRDs, applied first
