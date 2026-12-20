@@ -29,7 +29,7 @@ to this repository. Locally the two repositories are cloned side by side
 **Current status:** Phase 2 (IMS on Kubernetes). Flux syncs `clusters/lab/`:
 local-path-provisioner, External Secrets and mariadb-operator in
 `infrastructure/controllers/`, OpenBao in `infrastructure/configs/`, and
-ims-dns and MariaDB in `apps/`. The other components arrive with the next stories of the
+ims-dns, MariaDB and PyHSS in `apps/`. The other components arrive with the next stories of the
 [Phase 2 plan](https://github.com/sporestudio/k5g/blob/dev/docs/ims/design.md#implementation-plan).
 
 ## How Flux runs here

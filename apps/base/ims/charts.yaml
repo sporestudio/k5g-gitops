@@ -1,0 +1,21 @@
+---
+# Our own Helm charts, read from the k5g repository. Stage 1 of the design:
+# they follow the dev branch, and a release is upgraded only when the chart's
+# version changes (reconcileStrategy: ChartVersion in each HelmRelease). See
+# https://github.com/sporestudio/k5g/blob/dev/docs/ims/design.md#how-charts-reach-the-cluster
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: k5g
+  namespace: ims
+  labels:
+    app.kubernetes.io/part-of: k5g
+spec:
+  interval: 5m
+  url: https://github.com/sporestudio/k5g
+  ref:
+    branch: dev
+  # Only the charts: a change anywhere else does not produce a new artifact.
+  ignore: |
+    /*
+    !/charts/

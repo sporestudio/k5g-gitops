@@ -1,0 +1,70 @@
+---
+# The key that the PyHSS API asks for before it changes a subscriber.
+# Generated once and kept in OpenBao, like the passwords of MariaDB
+# (../mariadb/passwords.yaml explains the pattern).
+#
+# It has its own OpenBao path, not a property of ims/pyhss: on a new cluster,
+# two PushSecrets writing to one path at the same time could lose a value.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: pyhss-provisioning-key
+  namespace: ims
+  labels:
+    app.kubernetes.io/name: pyhss
+    app.kubernetes.io/component: hss
+    app.kubernetes.io/part-of: k5g
+spec:
+  length: 32
+  digits: 8
+  # It travels in an HTTP header: letters and digits only.
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: pyhss-api
+  namespace: ims
+  labels:
+    app.kubernetes.io/name: pyhss
+    app.kubernetes.io/component: hss
+    app.kubernetes.io/part-of: k5g
+spec:
+  updatePolicy: IfNotExists
+  secretStoreRefs:
+    - name: openbao
+      kind: ClusterSecretStore
+  selector:
+    generatorRef:
+      apiVersion: generators.external-secrets.io/v1alpha1
+      kind: Password
+      name: pyhss-provisioning-key
+  data:
+    - match:
+        secretKey: password
+        remoteRef:
+          remoteKey: ims/pyhss-api
+          property: provisioning-key
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: pyhss-api
+  namespace: ims
+  labels:
+    app.kubernetes.io/name: pyhss
+    app.kubernetes.io/component: hss
+    app.kubernetes.io/part-of: k5g
+spec:
+  secretStoreRef:
+    name: openbao
+    kind: ClusterSecretStore
+  target:
+    name: pyhss-api
+  data:
+    - secretKey: provisioning-key
+      remoteRef:
+        key: ims/pyhss-api
+        property: provisioning-key
